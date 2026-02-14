@@ -50,7 +50,8 @@ app.route("/api/models", modelRoutes);
 
 export default {
 	port: PORT,
+	hostname: "0.0.0.0",
 	fetch: app.fetch,
 };
 
-console.log(`Server running at http://localhost:${PORT}`);
+console.log(`Server running at http://0.0.0.0:${PORT}`);

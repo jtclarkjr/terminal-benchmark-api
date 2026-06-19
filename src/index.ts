@@ -1,57 +1,42 @@
-import { Hono } from "hono";
-import { cors } from "hono/cors";
-import { Cache } from "./cache/cache";
-import { CACHE_TTL_MS, PORT } from "./config";
-import agentRoutes from "./routes/agents";
-import leaderboardRoutes from "./routes/leaderboard";
-import modelRoutes from "./routes/models";
-import { fetchLeaderboardHtml } from "./scraper/fetcher";
-import { extractRows, transformRows } from "./scraper/parser";
-import type { LeaderboardEntry } from "./types/leaderboard";
+import { Hono } from 'hono'
+import { cors } from 'hono/cors'
+import { DEFAULT_LEADERBOARD_VERSION, PORT, SUPPORTED_LEADERBOARD_VERSIONS } from './config'
+import { rateLimiter } from './middleware/rate-limit'
+import agentRoutes from './routes/agents'
+import leaderboardRoutes from './routes/leaderboard'
+import modelRoutes from './routes/models'
 
-// Shared cache
-const cache = new Cache<LeaderboardEntry[]>(CACHE_TTL_MS);
-
-export async function getLeaderboard(): Promise<{
-	entries: LeaderboardEntry[];
-	cachedAt: Date;
-}> {
-	const cached = cache.get();
-	if (cached) return { entries: cached.data, cachedAt: cached.cachedAt };
-
-	const html = await fetchLeaderboardHtml();
-	const rows = extractRows(html);
-	const entries = transformRows(rows);
-	const cachedAt = cache.set(entries);
-	return { entries, cachedAt };
-}
+export { getLeaderboard } from './leaderboard'
 
 // App
-const app = new Hono();
+const app = new Hono()
 
-app.use("*", cors());
+app.use('*', cors())
+app.use('*', rateLimiter)
 
-app.get("/", (c) =>
-	c.json({
-		name: "terminal-benchmark-api",
-		version: "2.0.0",
-		endpoints: [
-			"GET /api/leaderboard",
-			"GET /api/leaderboard/:rank",
-			"GET /api/agents",
-			"GET /api/models",
-		],
-	}),
-);
+app.get('/', (c) =>
+  c.json({
+    name: 'terminal-benchmark-api',
+    version: '2.1.0',
+    defaultLeaderboardVersion: DEFAULT_LEADERBOARD_VERSION,
+    supportedLeaderboardVersions: SUPPORTED_LEADERBOARD_VERSIONS,
+    endpoints: [
+      'GET /api/leaderboard?version=2.0|2.1',
+      'GET /api/leaderboard/:rank',
+      'GET /api/agents?version=2.0|2.1',
+      'GET /api/models?version=2.0|2.1'
+    ]
+  })
+)
 
-app.route("/api/leaderboard", leaderboardRoutes);
-app.route("/api/agents", agentRoutes);
-app.route("/api/models", modelRoutes);
+app.route('/api/leaderboard', leaderboardRoutes)
+app.route('/api/agents', agentRoutes)
+app.route('/api/models', modelRoutes)
 
 export default {
-	port: PORT,
-	hostname: "0.0.0.0",
-	fetch: app.fetch,
-};
+  port: PORT,
+  hostname: '0.0.0.0',
+  fetch: app.fetch
+}
 
-console.log(`Server running at http://0.0.0.0:${PORT}`);
+console.log(`Server running at http://0.0.0.0:${PORT}`)

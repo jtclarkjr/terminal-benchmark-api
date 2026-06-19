@@ -7,7 +7,7 @@
     "dev": "bun run --watch src/index.ts",
     "start": "bun run src/index.ts",
     "test": "bun test",
-    "check": "oxlint",
+    "check": "oxlint && tsgo",
     "fmt": "oxfmt --write ."
   },
   "devDependencies": {
@@ -16,7 +16,7 @@
     "oxlint": "^1.69.0"
   },
   "peerDependencies": {
-    "typescript": "^5.9.3"
+    "@typescript/native-preview": "7.0.0-dev.20260523.1"
   },
   "dependencies": {
     "hono": "^4.12.25"

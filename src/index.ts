@@ -17,15 +17,12 @@ app.use('*', rateLimiter)
 app.get('/', (c) =>
   c.json({
     name: 'terminal-benchmark-api',
-    version: '2.1.0',
+    version: '2.2.0',
     defaultLeaderboardVersion: DEFAULT_LEADERBOARD_VERSION,
     supportedLeaderboardVersions: SUPPORTED_LEADERBOARD_VERSIONS,
-    endpoints: [
-      'GET /api/leaderboard?version=2.0|2.1',
-      'GET /api/leaderboard/:rank',
-      'GET /api/agents?version=2.0|2.1',
-      'GET /api/models?version=2.0|2.1'
-    ]
+    endpoints: ['/api/leaderboard', '/api/leaderboard/:rank', '/api/agents', '/api/models'].map(
+      (path) => `GET ${path}?version=${SUPPORTED_LEADERBOARD_VERSIONS.join('|')}`
+    )
   })
 )
 

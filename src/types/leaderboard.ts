@@ -1,23 +1,5 @@
 import type { LeaderboardVersion } from '../config'
 
-export interface RawLeaderboardRow {
-  agent: string
-  model: string[]
-  agentOrganization: string
-  modelOrganization: string[]
-  date: string
-  accuracy: number
-  stderr: number | null
-  integrationMethod: string
-  agentUrl: string
-  verified: boolean
-  agentName: string
-  agentVersion: string
-  modelNames: string[]
-  modelProviders: string[]
-  key: string
-}
-
 export interface LeaderboardEntry {
   rank: number
   agent: string
@@ -31,6 +13,9 @@ export interface LeaderboardEntry {
   errorMargin: number | null
   verified: boolean
   agentUrl: string
+  reasoningEffort: string | null
+  totalCostUsd: number | null
+  totalTokens: number | null
 }
 
 export interface AgentInfo {

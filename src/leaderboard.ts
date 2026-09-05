@@ -1,7 +1,7 @@
 import { Cache } from './cache/cache'
 import { CACHE_TTL_MS, DEFAULT_LEADERBOARD_VERSION, type LeaderboardVersion } from './config'
-import { fetchLeaderboardHtml } from './scraper/fetcher'
-import { extractRows, transformRows } from './scraper/parser'
+import { fetchLeaderboardRows } from './scraper/fetcher'
+import { transformRows } from './scraper/parser'
 import type { LeaderboardEntry } from './types/leaderboard'
 
 const caches = new Map<LeaderboardVersion, Cache<LeaderboardEntry[]>>()
@@ -28,8 +28,7 @@ export async function getLeaderboard(
     return { entries: cached.data, cachedAt: cached.cachedAt, version }
   }
 
-  const html = await fetchLeaderboardHtml(version)
-  const rows = extractRows(html)
+  const rows = await fetchLeaderboardRows(version)
   const entries = transformRows(rows)
   const cachedAt = cache.set(entries)
   return { entries, cachedAt, version }

@@ -1,6 +1,6 @@
 # Terminal-Bench Leaderboard API
 
-A Bun + Hono API that scrapes the [terminal-bench](https://www.tbench.ai/leaderboard/terminal-bench/2.1) leaderboard and serves it as JSON. Terminal-Bench 2.1 is the default dataset, and 2.0 remains available via query parameter.
+A Bun + Hono API that serves the [Terminal-Bench](https://www.tbench.ai/) leaderboard as JSON, using the same upstream JSON endpoint as the website. Terminal-Bench 4.0 is the default dataset; 2.0, 2.1, and 3.0 remain available via query parameter.
 
 ## Setup
 
@@ -23,7 +23,13 @@ The server runs on port 8080 by default. Override with the `PORT` environment va
 | `GET /api/agents` | Unique agents with entry counts and best scores |
 | `GET /api/models` | Unique models with entry counts and best scores |
 
-All leaderboard-derived endpoints accept `?version=2.0|2.1`. Omitting `version` uses `2.1`.
+All leaderboard-derived endpoints accept `?version=2.0|2.1|3.0|4.0`, including lookup by rank. Omitting `version` uses `4.0`. Clients that need the previous default should explicitly request `?version=2.1`.
+
+Unsupported versions return HTTP 400 with the supported version list. Each dataset has its own cache. Upstream HTTP errors, invalid JSON, mismatched datasets, and malformed rows fail the request without caching the response.
+
+Scores (`accuracy`) and confidence interval half-widths (`errorMargin`) are percentages. `accuracyRaw` and `stderr` are fractions. Missing standard errors and confidence intervals are `null`; no uncertainty is inferred. `verified: false` means verification is false or not supplied by upstream.
+
+Leaderboard entries also include `reasoningEffort`, `totalCostUsd`, and `totalTokens`, each `null` when unavailable. Costs and tokens are upstream totals. Agent and model summaries retain their existing fields.
 
 ### `GET /api/leaderboard`
 
@@ -32,24 +38,27 @@ All leaderboard-derived endpoints accept `?version=2.0|2.1`. Omitting `version` 
   "data": [
     {
       "rank": 1,
-      "agent": "Codex CLI",
-      "model": ["GPT-5.5"],
-      "date": "2026-05-01",
+      "agent": "Codex",
+      "model": ["GPT-6 Astra"],
+      "date": "2026-09-03",
       "agentOrganization": "OpenAI",
       "modelOrganization": ["OpenAI"],
-      "accuracy": 83.37,
-      "accuracyRaw": 0.8337,
-      "stderr": 0.0112,
-      "errorMargin": 2.2,
-      "verified": true,
-      "agentUrl": "https://openai.com/codex"
+      "accuracy": 58.18,
+      "accuracyRaw": 0.5818,
+      "stderr": null,
+      "errorMargin": 2.79,
+      "verified": false,
+      "agentUrl": "https://openai.com/codex/",
+      "reasoningEffort": "max",
+      "totalCostUsd": 3267.18,
+      "totalTokens": 1529778322
     }
   ],
   "meta": {
-    "total": 13,
-    "cachedAt": "2026-06-19T00:00:00.000Z",
-    "source": "https://www.tbench.ai/leaderboard/terminal-bench/2.1",
-    "version": "2.1"
+    "total": 18,
+    "cachedAt": "2026-09-05T00:00:00.000Z",
+    "source": "https://www.tbench.ai/?version=4.0",
+    "version": "4.0"
   }
 }
 ```
@@ -60,14 +69,14 @@ All leaderboard-derived endpoints accept `?version=2.0|2.1`. Omitting `version` 
 {
   "data": [
     {
-      "agent": "Codex CLI",
+      "agent": "Codex",
       "organization": "OpenAI",
       "entries": 1,
       "bestRank": 1,
-      "bestAccuracy": 83.37
+      "bestAccuracy": 58.18
     }
   ],
-  "meta": { "total": 4, "cachedAt": "...", "source": "...", "version": "2.1" }
+  "meta": { "total": 4, "cachedAt": "...", "source": "...", "version": "4.0" }
 }
 ```
 
@@ -77,14 +86,14 @@ All leaderboard-derived endpoints accept `?version=2.0|2.1`. Omitting `version` 
 {
   "data": [
     {
-      "model": "GPT-5.5",
+      "model": "GPT-6 Astra",
       "organizations": ["OpenAI"],
       "entries": 2,
       "bestRank": 1,
-      "bestAccuracy": 83.37
+      "bestAccuracy": 58.18
     }
   ],
-  "meta": { "total": 7, "cachedAt": "...", "source": "...", "version": "2.1" }
+  "meta": { "total": 7, "cachedAt": "...", "source": "...", "version": "4.0" }
 }
 ```
 

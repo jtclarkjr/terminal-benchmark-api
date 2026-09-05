@@ -13,6 +13,12 @@ bun test
 
 The server runs on port 8080 by default. Override with the `PORT` environment variable.
 
+## Interactive documentation
+
+Open [Swagger UI](http://localhost:8080/docs) to browse endpoints and use **Try it out** against the running server. The [OpenAPI 3.0.3 schema](http://localhost:8080/openapi.json) can also be imported into other API tools.
+
+Swagger UI loads pinned assets from a public CDN, so the browser needs internet access. Both documentation endpoints use the existing API rate limit. On a deployed server, use `/docs` and `/openapi.json` on that server's origin.
+
 ## API Endpoints
 
 | Endpoint | Description |
